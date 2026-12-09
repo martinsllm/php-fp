@@ -18,9 +18,18 @@ function countMedals(int $count, array $country): int
     return $count + array_sum($country['medalhas']);
 }
 
-$data = array_map('strtoupperCountry', $data);
-$data = array_filter($data, 'checkIfCountryContainsSpace');
+function sortByMedals(array $a, array $b): int
+{
+    return $b['medalhas']['ouro'] <=> $a['medalhas']['ouro']
+    ?: $b['medalhas']['prata'] <=> $a['medalhas']['prata']
+    ?: $b['medalhas']['bronze'] <=> $a['medalhas']['bronze'];
+}
 
-print_r($data);
+$data = array_map('strtoupperCountry', $data);
+//$data = array_filter($data, 'checkIfCountryContainsSpace');
 
 echo 'Total de medalhas: ' . array_reduce($data, 'countMedals', 0) . PHP_EOL;
+
+usort($data, 'sortByMedals');
+
+print_r($data);
