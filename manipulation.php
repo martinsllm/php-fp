@@ -8,10 +8,7 @@ function strtoupperCountry(array $country): array
     return $country;
 }
 
-function checkIfCountryContainsSpace(array $country): bool
-{
-    return str_contains($country['pais'], ' ');
-}
+$checkIfCountryContainsSpace = fn($country) => str_contains($country['pais'], ' ');
 
 function countMedals(int $count, array $country): int 
 {
@@ -30,10 +27,14 @@ function sortByMedals(array $a, array $b): int
     ?: compareMedals($a, $b, 'bronze');
 }
 
-$data = array_map('strtoupperCountry', $data);
-//$data = array_filter($data, 'checkIfCountryContainsSpace');
+$countryNameUppercase = fn($dados) => array_map('strtoupperCountry', $dados);
+$filterCountryWithSpace = fn($dados) => array_filter($dados, $checkIfCountryContainsSpace);
 
-echo 'Total de medalhas: ' . array_reduce($data, 'countMedals', 0) . PHP_EOL;
+$data = $filterCountryWithSpace($countryNameUppercase($data));
+
+$totalMedals = fn($dados) => array_reduce($dados, 'countMedals', 0);
+
+echo 'Total de medalhas: ' . $totalMedals($data) . PHP_EOL;
 
 usort($data, 'sortByMedals');
 
