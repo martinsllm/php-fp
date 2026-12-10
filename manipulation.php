@@ -30,7 +30,17 @@ function sortByMedals(array $a, array $b): int
 $countryNameUppercase = fn($dados) => array_map('strtoupperCountry', $dados);
 $filterCountryWithSpace = fn($dados) => array_filter($dados, $checkIfCountryContainsSpace);
 
-$data = $filterCountryWithSpace($countryNameUppercase($data));
+function pipe(callable ...$functions): callable
+{
+    return fn (mixed $value) => array_reduce(
+        $functions, 
+        fn($accumulator, callable $currentFunction) => $currentFunction($accumulator), 
+        $value
+    );
+}
+
+$pipeline = pipe($countryNameUppercase, $filterCountryWithSpace);
+$data = $pipeline($data);
 
 $totalMedals = fn($dados) => array_reduce($dados, 'countMedals', 0);
 
