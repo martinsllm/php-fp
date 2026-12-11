@@ -31,13 +31,17 @@ function sortByMedals(array $a, array $b): int
 $countryNameUppercase = fn($dados) => array_map('strtoupperCountry', $dados);
 $filterCountryWithSpace = fn($dados) => array_filter($dados, $checkIfCountryContainsSpace);
 
-$pipeline = \igorw\pipeline($countryNameUppercase, $filterCountryWithSpace);
-$data = $pipeline($data);
+$sortCountries = function(array $dados): array
+{
+    usort($dados, 'sortByMedals');
+    return $dados;
+};
+
+$pipeline = \igorw\pipeline($countryNameUppercase, $filterCountryWithSpace, $sortCountries);
+$data = $data->map($pipeline);
 
 $totalMedals = fn($dados) => array_reduce($dados, 'countMedals', 0);
 
-echo 'Total de medalhas: ' . $totalMedals($data) . PHP_EOL;
+echo 'Total de medalhas: ' . $data->map($totalMedals)->getOrElse(0) . PHP_EOL;
 
-usort($data, 'sortByMedals');
-
-print_r($data);
+print_r($data->getOrElse([]));

@@ -1,6 +1,8 @@
 <?php
 
-return [
+use App\Maybe;
+
+return Maybe::of([
     [
         'pais' => 'Brasil',
         'medalhas' => [
@@ -73,4 +75,4 @@ return [
             'bronze' => 10,
         ]
     ],
-];
+]);
